@@ -1,0 +1,45 @@
+{
+  "name": "hsm-backend",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "main": "server.js",
+  "scripts": {
+    "dev": "nodemon server.js",
+    "start": "node server.js",
+    "test:setup": "node testSetup.js",
+    "test:email": "node scripts/test-email.js",
+    "migrate:hostel-approval": "node scripts/migrateHostelApprovalStatus.js",
+    "cleanup:hostels": "node scripts/cleanupUnknownHostels.js",
+    "cleanup:rooms": "node scripts/cleanupOrphanedRooms.js",
+    "check:rooms": "node scripts/checkRoomsStatus.js",
+    "count:rooms": "node scripts/countRoomsPerHostel.js"
+  },
+  "dependencies": {
+    "axios": "^1.12.2",
+    "bcrypt": "^5.1.1",
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.6.1",
+    "express": "^4.21.2",
+    "express-async-handler": "^1.2.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongodb": "^6.20.0",
+    "mongoose": "^8.19.1",
+    "mongoose-paginate-v2": "^1.7.3",
+    "multer": "^2.0.2",
+    "nodemailer": "^7.0.10",
+    "pdfkit": "^0.17.2",
+    "qrcode": "^1.5.4",
+    "socket.io": "^4.8.1",
+    "stripe": "^19.1.0"
+  },
+  "devDependencies": {
+    "nodemon": "^3.1.10"
+  },
+  "description": "",
+  "keywords": [],
+  "author": "",
+  "license": "ISC"
+}
