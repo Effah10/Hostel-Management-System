@@ -139,7 +139,8 @@ const AddHostelAndRooms = ({ onSuccess, onCancel }) => {
   ]);
 
   const [selectedAmenities, setSelectedAmenities] = useState([]);
-  const [imageUrls, setImageUrls] = useState(['']);
+  const [uploadedImages, setUploadedImages] = useState([]);
+  const [uploadingImages, setUploadingImages] = useState(false);
 
   const handleChange = (e) => {
     const { name, value } = e.target;
@@ -187,21 +188,58 @@ const AddHostelAndRooms = ({ onSuccess, onCancel }) => {
     });
   };
 
-  const handleImageUrlChange = (index, value) => {
-    const newUrls = [...imageUrls];
-    newUrls[index] = value;
-    setImageUrls(newUrls);
-  };
+  const handleFileUpload = async (e) => {
+    const files = Array.from(e.target.files);
+    if (files.length === 0) return;
 
-  const addImageUrlField = () => {
-    setImageUrls([...imageUrls, '']);
-  };
+    setUploadingImages(true);
+    try {
+      const newImages = await Promise.all(
+        files.map((file) => {
+          return new Promise((resolve) => {
+            const reader = new FileReader();
+            reader.onloadend = () => {
+              resolve({
+                file: file,
+                preview: reader.result,
+                name: file.name,
+                size: file.size
+              });
+            };
+            reader.readAsDataURL(file);
+          });
+        })
+      );
 
-  const removeImageUrlField = (index) => {
-    if (imageUrls.length > 1) {
-      const newUrls = imageUrls.filter((_, i) => i !== index);
-      setImageUrls(newUrls);
+      setUploadedImages([...uploadedImages, ...newImages]);
+    } catch (uploadError) {
+      console.error('Error processing images:', uploadError);
+      setError('Failed to process images');
+    } finally {
+      setUploadingImages(false);
+      e.target.value = '';
     }
+  };
+
+  const removeUploadedImage = (index) => {
+    setUploadedImages(uploadedImages.filter((_, i) => i !== index));
+  };
+
+  const uploadImagesToServer = async (hostelId) => {
+    if (uploadedImages.length === 0) return [];
+
+    const uploadData = new FormData();
+    uploadedImages.forEach((img) => {
+      uploadData.append('images', img.file);
+    });
+
+    const response = await api.post(`/hostels/${hostelId}/images`, uploadData, {
+      headers: {
+        'Content-Type': 'multipart/form-data'
+      }
+    });
+
+    return response.data.data.images || [];
   };
 
   const handleRuleChange = (index, value) => {
@@ -278,14 +316,14 @@ const AddHostelAndRooms = ({ onSuccess, onCancel }) => {
     setSuccessMessage('');
 
     try {
-      // Prepare images array
-      const images = imageUrls
-        .filter(url => url.trim() !== '')
-        .map((url, index) => ({
-          url: url,
-          alt_text: `${formData.name} - Image ${index + 1}`,
-          is_primary: index === 0
-        }));
+      if (uploadedImages.length === 0) {
+        setError('Please upload at least one image');
+        setLoading(false);
+        return;
+      }
+
+      // Images will be uploaded after hostel creation
+      const images = [];
 
       // Prepare amenities array
       const amenities = selectedAmenities.map(amenity => ({
@@ -320,12 +358,24 @@ const AddHostelAndRooms = ({ onSuccess, onCancel }) => {
       const response = await api.post('/hostels/with-structure', hostelData);
 
       if (response.data.success) {
+        const hostel = response.data.data?.hostel || response.data.data;
+        const hostelId = hostel?._id || hostel?.id;
+
+        try {
+          await uploadImagesToServer(hostelId);
+        } catch (uploadError) {
+          console.error('Error uploading images:', uploadError);
+          setError('Hostel created but images failed to upload. Please try adding images again.');
+          setLoading(false);
+          return;
+        }
+
         setSuccessMessage(`Hostel and ${calculateTotalRooms()} rooms created successfully!`);
         
         // Reset form after short delay
         setTimeout(() => {
           if (onSuccess) {
-            onSuccess(response.data.data.hostel);
+            onSuccess(hostel);
           }
         }, 2000);
       }
@@ -985,51 +1035,75 @@ const AddHostelAndRooms = ({ onSuccess, onCancel }) => {
                 </div>
                 <div>
                   <h3 className="text-xl font-bold text-gray-900">Images</h3>
-                  <p className="text-sm text-gray-600">Add image URLs (first image will be the primary)</p>
+                  <p className="text-sm text-gray-600">Upload images of your hostel (first image will be the primary/profile image)</p>
                 </div>
               </div>
               
-              <div className="space-y-3">
-                {imageUrls.map((url, index) => (
-                  <div key={index} className="flex gap-2">
-                    <div className="flex-1 relative">
-                      {index === 0 && (
-                        <span className="absolute -top-2 left-2 bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full font-semibold z-10">
-                          Primary
-                        </span>
-                      )}
-                      <input
-                        type="url"
-                        value={url}
-                        onChange={(e) => handleImageUrlChange(index, e.target.value)}
-                        className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
-                        placeholder="https://example.com/image.jpg"
-                      />
-                    </div>
-                    {imageUrls.length > 1 && (
-                      <button
-                        type="button"
-                        onClick={() => removeImageUrlField(index)}
-                        className="px-3 py-2 text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                      >
-                        <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+              <div>
+                {uploadedImages.length === 0 && (
+                  <p className="text-sm text-red-600 mb-2">* At least one image is required</p>
+                )}
+                <label className="block mb-2">
+                  <input
+                    type="file"
+                    multiple
+                    accept="image/*"
+                    capture="environment"
+                    onChange={handleFileUpload}
+                    disabled={uploadingImages}
+                    className="hidden"
+                    id="hostel-images-upload"
+                    required={uploadedImages.length === 0}
+                  />
+                  <div className="w-full px-4 py-6 border-2 border-dashed border-gray-300 rounded-lg text-center cursor-pointer hover:border-blue-400 hover:bg-blue-50 transition-all duration-200">
+                    {uploadingImages ? (
+                      <div className="flex items-center justify-center gap-2">
+                        <svg className="animate-spin h-5 w-5 text-blue-600" fill="none" viewBox="0 0 24 24">
+                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
+                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
                         </svg>
-                      </button>
+                        <span className="text-blue-600 font-medium">Uploading...</span>
+                      </div>
+                    ) : (
+                      <div className="flex flex-col items-center gap-2">
+                        <svg className="h-8 w-8 text-gray-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M7 16a4 4 0 01-.88-7.903A5 5 0 1115.9 6L16 6a5 5 0 011 9.9M15 13l-3-3m0 0l-3 3m3-3v12" />
+                        </svg>
+                        <span className="text-gray-600 font-medium">Click to upload or take photos</span>
+                        <span className="text-xs text-gray-500">PNG, JPG, GIF, WebP up to 5MB each</span>
+                      </div>
                     )}
                   </div>
-                ))}
-                
-                <button
-                  type="button"
-                  onClick={addImageUrlField}
-                  className="w-full px-4 py-3 border-2 border-dashed border-gray-300 rounded-lg text-blue-600 hover:border-blue-400 hover:bg-blue-50 font-medium flex items-center justify-center gap-2 transition-all duration-200"
-                >
-                  <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 4v16m8-8H4" />
-                  </svg>
-                  Add Another Image
-                </button>
+                </label>
+
+                {uploadedImages.length > 0 && (
+                  <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mt-4">
+                    {uploadedImages.map((img, index) => (
+                      <div key={index} className="relative group">
+                        {index === 0 && (
+                          <span className="absolute -top-2 -left-2 bg-blue-500 text-white text-xs px-2 py-0.5 rounded-full font-semibold z-10">
+                            Primary
+                          </span>
+                        )}
+                        <img
+                          src={img.preview}
+                          alt={img.name}
+                          className="w-full h-32 object-cover rounded-lg border-2 border-gray-200"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => removeUploadedImage(index)}
+                          className="absolute top-2 right-2 bg-red-500 text-white rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
+                        >
+                          <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                          </svg>
+                        </button>
+                        <p className="text-xs text-gray-500 mt-1 truncate">{img.name}</p>
+                      </div>
+                    ))}
+                  </div>
+                )}
               </div>
             </div>
 
@@ -1144,4 +1218,3 @@ const AddHostelAndRooms = ({ onSuccess, onCancel }) => {
 };
 
 export default AddHostelAndRooms;
-

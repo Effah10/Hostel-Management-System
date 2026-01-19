@@ -21,6 +21,13 @@ const Communication = ({ user, hostel }) => {
   const [loadingStudents, setLoadingStudents] = useState(false);
   const [searchStudentQuery, setSearchStudentQuery] = useState('');
 
+  const normalizeId = (value) => {
+    if (!value) return null;
+    if (typeof value === 'string') return value;
+    const id = value._id || value.id;
+    return id ? id.toString() : null;
+  };
+
   const scrollToBottom = () => {
     if (messagesContainerRef.current) {
       const container = messagesContainerRef.current;
@@ -73,20 +80,23 @@ const Communication = ({ user, hostel }) => {
           const senderId = typeof message.sender_id === 'object' 
             ? (message.sender_id._id || message.sender_id.id || message.sender_id)?.toString()
             : message.sender_id?.toString();
-          const managerId = typeof user._id === 'string' ? user._id : user._id?.toString();
+          const managerId = normalizeId(user);
           
           // Determine the other participant (not the current manager)
           const otherUser = senderId === managerId ? message.receiver_id : message.sender_id;
+          const studentObj = typeof otherUser === 'object'
+            ? otherUser
+            : { _id: otherUser, name: 'Student', email: '' };
           
-          if (otherUser && (otherUser.role === 'student' || !otherUser.role)) {
-            const convId = typeof otherUser._id === 'string' 
-              ? otherUser._id 
-              : (otherUser._id || otherUser.id || otherUser)?.toString();
+          if (studentObj && (studentObj.role === 'student' || !studentObj.role)) {
+            const convId = typeof studentObj._id === 'string' 
+              ? studentObj._id 
+              : (studentObj._id || studentObj.id || studentObj)?.toString();
             
             if (convId && convId !== managerId) {
               if (!conversationMap.has(convId)) {
                 conversationMap.set(convId, {
-                  student: otherUser,
+                  student: studentObj,
                   lastMessage: message,
                   lastTwoMessages: [], // Store last 2 messages from student
                   unreadCount: 0,
@@ -96,6 +106,9 @@ const Communication = ({ user, hostel }) => {
               }
               
               const conv = conversationMap.get(convId);
+              if (!conv.student || !conv.student._id) {
+                conv.student = studentObj;
+              }
               conv.messages.push(message);
               conv.hasNonDeletedMessages = true; // Mark that this conversation has non-deleted messages
               
@@ -216,10 +229,8 @@ const Communication = ({ user, hostel }) => {
         return;
       }
 
-      const studentId = typeof conversation.student._id === 'string' 
-        ? conversation.student._id 
-        : conversation.student._id?.toString();
-      const managerId = typeof user._id === 'string' ? user._id : user._id?.toString();
+      const studentId = normalizeId(conversation.student);
+      const managerId = normalizeId(user);
       
       // Create consistent chatRoom format (same for both student and manager)
       const ids = [managerId, studentId].sort();
@@ -518,10 +529,8 @@ const Communication = ({ user, hostel }) => {
     // Mark messages as read when conversation is opened
     if (conversation.unreadCount > 0) {
       try {
-        const studentId = typeof conversation.student._id === 'string' 
-          ? conversation.student._id 
-          : conversation.student._id?.toString();
-        const managerId = typeof user._id === 'string' ? user._id : user._id?.toString();
+        const studentId = normalizeId(conversation.student);
+        const managerId = normalizeId(user);
         
         // Create consistent chatRoom format
         const ids = [managerId, studentId].sort();
@@ -563,10 +572,8 @@ const Communication = ({ user, hostel }) => {
 
     try {
       setDeleting(true);
-      const studentId = typeof conversationToDelete.student._id === 'string' 
-        ? conversationToDelete.student._id 
-        : conversationToDelete.student._id?.toString();
-      const managerId = typeof user._id === 'string' ? user._id : user._id?.toString();
+      const studentId = normalizeId(conversationToDelete.student);
+      const managerId = normalizeId(user);
       
       // Create consistent chatRoom format
       const ids = [managerId, studentId].sort();
@@ -589,10 +596,8 @@ const Communication = ({ user, hostel }) => {
       }));
       
       // Clear selected conversation and messages if it was the deleted one
-      const selectedStudentId = selectedConversation?.student._id 
-        ? (typeof selectedConversation.student._id === 'string' 
-            ? selectedConversation.student._id 
-            : selectedConversation.student._id?.toString())
+      const selectedStudentId = selectedConversation?.student
+        ? normalizeId(selectedConversation.student)
         : null;
       
       if (selectedStudentId === studentId) {
@@ -628,7 +633,7 @@ const Communication = ({ user, hostel }) => {
   };
 
   const fetchAvailableStudents = useCallback(async () => {
-    if (!user?.id) return;
+    if (!normalizeId(user)) return;
 
     try {
       setLoadingStudents(true);
@@ -747,9 +752,7 @@ const Communication = ({ user, hostel }) => {
   const sendViaWhatsApp = async () => {
     if (!newMessage.trim() || !selectedConversation || sendingWhatsApp || !user) return;
 
-    const studentId = typeof selectedConversation.student._id === 'string' 
-      ? selectedConversation.student._id 
-      : selectedConversation.student._id?.toString();
+    const studentId = normalizeId(selectedConversation.student);
 
     if (!studentId) {
       alert('Cannot send WhatsApp message: Student information not available');
@@ -803,15 +806,13 @@ const Communication = ({ user, hostel }) => {
 
     // Create consistent chatRoom format (same for both student and manager)
     // Sort IDs to ensure consistent format regardless of who sends first
-    const managerId = typeof user._id === 'string' ? user._id : user._id?.toString();
-    const studentId = typeof selectedConversation.student._id === 'string' 
-      ? selectedConversation.student._id 
-      : selectedConversation.student._id?.toString();
+    const managerId = normalizeId(user);
+    const studentId = normalizeId(selectedConversation.student);
     const ids = [managerId, studentId].sort();
     const chatRoom = `${ids[0]}_${ids[1]}`;
     
     const messageData = {
-      receiver_id: selectedConversation.student._id,
+      receiver_id: selectedConversation.student._id || selectedConversation.student.id,
       chat_room: chatRoom,
       message_type: 'text',
       content: {
@@ -860,9 +861,7 @@ const Communication = ({ user, hostel }) => {
             const convStudentId = typeof conv.student._id === 'string' 
               ? conv.student._id 
               : (conv.student._id || conv.student.id)?.toString();
-            const selectedStudentId = typeof selectedConversation.student._id === 'string' 
-              ? selectedConversation.student._id 
-              : (selectedConversation.student._id || selectedConversation.student.id)?.toString();
+            const selectedStudentId = normalizeId(selectedConversation.student);
             
             if (convStudentId === selectedStudentId) {
               return { ...conv, isNewConversation: false };
@@ -1210,11 +1209,9 @@ const Communication = ({ user, hostel }) => {
                         }
                       }
                       
-                      const managerId = typeof user._id === 'string' ? user._id : user._id?.toString();
-                      const studentId = selectedConversation?.student?._id 
-                        ? (typeof selectedConversation.student._id === 'string' 
-                            ? selectedConversation.student._id 
-                            : selectedConversation.student._id?.toString())
+                      const managerId = normalizeId(user);
+                      const studentId = selectedConversation?.student
+                        ? normalizeId(selectedConversation.student)
                         : null;
                       
                       // Determine if message is from manager (outgoing) or student (incoming)

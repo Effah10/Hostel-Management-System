@@ -1,28 +1,38 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import api from '../../api/axiosConfig';
 
 const Settings = ({ user, onUserUpdate }) => {
+  const buildProfileData = (profileUser) => ({
+    name: profileUser?.name || '',
+    email: profileUser?.email || '',
+    gender: profileUser?.gender || '',
+    contact: {
+      phone: profileUser?.contact?.phone || '',
+      address: profileUser?.contact?.address || ''
+    }
+  });
   const [activeTab, setActiveTab] = useState('profile');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [success, setSuccess] = useState(null);
 
   // Profile form data
-  const [profileData, setProfileData] = useState({
-    name: user?.name || '',
-    email: user?.email || '',
-    gender: user?.gender || '',
-    contact: {
-      phone: user?.contact?.phone || '',
-      address: user?.contact?.address || ''
-    }
-  });
+  const [profileData, setProfileData] = useState(buildProfileData(user));
+
+  useEffect(() => {
+    setProfileData(buildProfileData(user));
+  }, [user]);
 
   // Password form data
   const [passwordData, setPasswordData] = useState({
     currentPassword: '',
     newPassword: '',
     confirmPassword: ''
+  });
+  const [showPasswords, setShowPasswords] = useState({
+    current: false,
+    next: false,
+    confirm: false
   });
 
   const handleProfileUpdate = async (e) => {
@@ -39,6 +49,7 @@ const Settings = ({ user, onUserUpdate }) => {
         // Get updated user data from response
         const updatedUserData = response.data.data?.user || profileData;
         const updatedUser = { ...user, ...updatedUserData };
+        setProfileData(buildProfileData(updatedUser));
         
         // Update localStorage with new user data
         localStorage.setItem('user', JSON.stringify(updatedUser));
@@ -101,6 +112,10 @@ const Settings = ({ user, onUserUpdate }) => {
   const [shareContact, setShareContact] = useState(user?.shareContact || false);
   const [showPrivacyConfirm, setShowPrivacyConfirm] = useState(false);
 
+  useEffect(() => {
+    setShareContact(user?.shareContact || false);
+  }, [user]);
+
   const handleShareContactToggle = async (newValue) => {
     // Show confirmation modal if enabling sharing
     if (newValue && !showPrivacyConfirm) {
@@ -139,6 +154,10 @@ const Settings = ({ user, onUserUpdate }) => {
     { id: 'privacy', name: 'Privacy', icon: 'M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z' },
     { id: 'password', name: 'Password', icon: 'M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z' }
   ];
+  const accountId = user?._id || user?.id || '';
+  const shortAccountId = accountId ? `${accountId.slice(0, 6)}...${accountId.slice(-4)}` : 'N/A';
+  const createdAt = user?.createdAt || user?.created_at;
+  const updatedAt = user?.updatedAt || user?.updated_at;
 
   return (
     <div className="space-y-6">
@@ -371,35 +390,92 @@ const Settings = ({ user, onUserUpdate }) => {
                 <div className="space-y-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700">Current Password</label>
-                    <input
-                      type="password"
-                      required
-                      value={passwordData.currentPassword}
-                      onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
-                      className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                    />
+                    <div className="relative mt-1">
+                      <input
+                        type={showPasswords.current ? 'text' : 'password'}
+                        required
+                        value={passwordData.currentPassword}
+                        onChange={(e) => setPasswordData({...passwordData, currentPassword: e.target.value})}
+                        className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 pr-11"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPasswords(prev => ({ ...prev, current: !prev.current }))}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        aria-label={showPasswords.current ? 'Hide current password' : 'Show current password'}
+                      >
+                        {showPasswords.current ? (
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a10.05 10.05 0 012.062-3.368m3.281-2.326A9.956 9.956 0 0112 5c4.478 0 8.268 2.943 9.543 7a9.97 9.97 0 01-4.042 5.146M15 12a3 3 0 11-6 0 3 3 0 016 0zM3 3l18 18" />
+                          </svg>
+                        ) : (
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.522 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.478 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">New Password</label>
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={passwordData.newPassword}
-                      onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
-                      className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                    />
+                    <div className="relative mt-1">
+                      <input
+                        type={showPasswords.next ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        value={passwordData.newPassword}
+                        onChange={(e) => setPasswordData({...passwordData, newPassword: e.target.value})}
+                        className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 pr-11"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPasswords(prev => ({ ...prev, next: !prev.next }))}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        aria-label={showPasswords.next ? 'Hide new password' : 'Show new password'}
+                      >
+                        {showPasswords.next ? (
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a10.05 10.05 0 012.062-3.368m3.281-2.326A9.956 9.956 0 0112 5c4.478 0 8.268 2.943 9.543 7a9.97 9.97 0 01-4.042 5.146M15 12a3 3 0 11-6 0 3 3 0 016 0zM3 3l18 18" />
+                          </svg>
+                        ) : (
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.522 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.478 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
                   </div>
                   <div>
                     <label className="block text-sm font-medium text-gray-700">Confirm New Password</label>
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={passwordData.confirmPassword}
-                      onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
-                      className="mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500"
-                    />
+                    <div className="relative mt-1">
+                      <input
+                        type={showPasswords.confirm ? 'text' : 'password'}
+                        required
+                        minLength={6}
+                        value={passwordData.confirmPassword}
+                        onChange={(e) => setPasswordData({...passwordData, confirmPassword: e.target.value})}
+                        className="block w-full border-gray-300 rounded-md shadow-sm focus:ring-blue-500 focus:border-blue-500 pr-11"
+                      />
+                      <button
+                        type="button"
+                        onClick={() => setShowPasswords(prev => ({ ...prev, confirm: !prev.confirm }))}
+                        className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-500 hover:text-gray-700"
+                        aria-label={showPasswords.confirm ? 'Hide confirm password' : 'Show confirm password'}
+                      >
+                        {showPasswords.confirm ? (
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a10.05 10.05 0 012.062-3.368m3.281-2.326A9.956 9.956 0 0112 5c4.478 0 8.268 2.943 9.543 7a9.97 9.97 0 01-4.042 5.146M15 12a3 3 0 11-6 0 3 3 0 016 0zM3 3l18 18" />
+                          </svg>
+                        ) : (
+                          <svg className="h-5 w-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
+                            <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.522 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.478 0-8.268-2.943-9.542-7z" />
+                          </svg>
+                        )}
+                      </button>
+                    </div>
                   </div>
                 </div>
               </div>
@@ -417,32 +493,55 @@ const Settings = ({ user, onUserUpdate }) => {
         </div>
       </div>
 
-      {/* Account Information */}
-      <div className="bg-white shadow rounded-lg">
-        <div className="px-4 py-5 sm:p-6">
-          <h3 className="text-lg leading-6 font-medium text-gray-900 mb-4">Account Information</h3>
-          <dl className="grid grid-cols-1 gap-x-4 gap-y-6 sm:grid-cols-2">
-            <div>
-              <dt className="text-sm font-medium text-gray-500">User ID</dt>
-              <dd className="mt-1 text-sm text-gray-900">{user?._id}</dd>
+      {/* Account Snapshot */}
+      <div className="bg-white shadow rounded-xl border border-blue-100 overflow-hidden">
+        <div className="px-5 py-4 bg-gradient-to-r from-blue-600 to-purple-600 text-white">
+          <h3 className="text-base font-semibold">Account Snapshot</h3>
+          <p className="text-xs text-blue-100">Quick details tied to your profile.</p>
+        </div>
+        <div className="px-5 py-5 grid grid-cols-1 gap-3 sm:grid-cols-3">
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-blue-100 text-blue-600">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z" />
+                </svg>
+              </span>
+              Account ID
             </div>
-            <div>
-              <dt className="text-sm font-medium text-gray-500">Role</dt>
-              <dd className="mt-1 text-sm text-gray-900 capitalize">{user?.role}</dd>
+            <div className="mt-2 text-base font-semibold text-gray-900 font-mono">{shortAccountId}</div>
+            <div className="mt-1 text-[11px] text-gray-500">Unique identifier for your account.</div>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-emerald-100 text-emerald-600">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M8 7V3m8 4V3m-9 8h10m-11 8h12a2 2 0 002-2V7a2 2 0 00-2-2H6a2 2 0 00-2 2v10a2 2 0 002 2z" />
+                </svg>
+              </span>
+              Member Since
             </div>
-            <div>
-              <dt className="text-sm font-medium text-gray-500">Account Created</dt>
-              <dd className="mt-1 text-sm text-gray-900">
-                {user?.createdAt ? new Date(user.createdAt).toLocaleDateString() : 'N/A'}
-              </dd>
+            <div className="mt-2 text-base font-semibold text-gray-900">
+              {createdAt ? new Date(createdAt).toLocaleDateString() : '—'}
             </div>
-            <div>
-              <dt className="text-sm font-medium text-gray-500">Last Updated</dt>
-              <dd className="mt-1 text-sm text-gray-900">
-                {user?.updatedAt ? new Date(user.updatedAt).toLocaleDateString() : 'N/A'}
-              </dd>
+            <div className="mt-1 text-[11px] text-gray-500">Date your account was created.</div>
+          </div>
+
+          <div className="rounded-lg border border-gray-200 bg-gray-50 p-3">
+            <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-wide text-gray-500">
+              <span className="inline-flex h-6 w-6 items-center justify-center rounded-full bg-purple-100 text-purple-600">
+                <svg className="h-4 w-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </span>
+              Last Updated
             </div>
-          </dl>
+            <div className="mt-2 text-base font-semibold text-gray-900">
+              {updatedAt ? new Date(updatedAt).toLocaleDateString() : '—'}
+            </div>
+            <div className="mt-1 text-[11px] text-gray-500">Most recent profile change.</div>
+          </div>
         </div>
       </div>
     </div>

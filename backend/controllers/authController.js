@@ -275,12 +275,16 @@ export const login = asyncHandler(async (req, res) => {
         name: user.name,
         email: user.email,
         role: user.role,
+        gender: user.gender,
         hostel_id: user.hostel_id,
         room_id: user.room_id,
         contact: user.contact,
         profile_image: user.profile_image,
+        shareContact: user.shareContact,
         is_active: user.is_active,
-        last_login: user.last_login
+        last_login: user.last_login,
+        created_at: user.createdAt,
+        updated_at: user.updatedAt
       },
       token: generateToken(user._id)
     }
@@ -313,6 +317,7 @@ export const getProfile = asyncHandler(async (req, res) => {
         room_id: user.room_id,
         contact: user.contact,
         profile_image: user.profile_image,
+        shareContact: user.shareContact,
         is_active: user.is_active,
         last_login: user.last_login,
         created_at: user.createdAt,

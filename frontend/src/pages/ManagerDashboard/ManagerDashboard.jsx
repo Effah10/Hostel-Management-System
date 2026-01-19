@@ -27,6 +27,7 @@ const ManagerDashboard = () => {
   const [showAddHostelAndRooms, setShowAddHostelAndRooms] = useState(false);
   const [onboardingStatus, setOnboardingStatus] = useState(null);
   const [checkingOnboarding, setCheckingOnboarding] = useState(true);
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
 
   // Check authentication and manager role on component mount
   useEffect(() => {
@@ -185,6 +186,10 @@ const ManagerDashboard = () => {
   }, [user, fetchManagerHostels, checkOnboardingStatus]);
 
   const handleLogout = () => {
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = () => {
     localStorage.removeItem('token');
     localStorage.removeItem('user');
     navigate('/login');
@@ -381,7 +386,8 @@ const ManagerDashboard = () => {
   };
 
   return (
-    <DashboardLayout
+    <>
+      <DashboardLayout
       user={user}
       sidebarItems={sidebarItems}
       activeTab={activeTab}
@@ -421,7 +427,46 @@ const ManagerDashboard = () => {
         )}
         {renderContent()}
       </div>
-    </DashboardLayout>
+      </DashboardLayout>
+
+      {showLogoutConfirm && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center">
+          <div
+            className="absolute inset-0 bg-slate-900/50 backdrop-blur-sm"
+            onClick={() => setShowLogoutConfirm(false)}
+          />
+          <div className="relative w-full max-w-md mx-4 rounded-2xl bg-white shadow-2xl border border-blue-100 overflow-hidden">
+            <div className="px-6 pt-6 pb-4">
+              <div className="flex items-center gap-3">
+                <div className="h-11 w-11 rounded-full bg-gradient-to-br from-blue-600 to-purple-600 text-white flex items-center justify-center">
+                  <svg className="h-6 w-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1" />
+                  </svg>
+                </div>
+                <div>
+                  <h3 className="text-lg font-semibold text-gray-900">Confirm logout</h3>
+                  <p className="text-sm text-gray-600">You will need to sign in again to access your dashboard.</p>
+                </div>
+              </div>
+            </div>
+            <div className="px-6 pb-6 flex items-center justify-end gap-3">
+              <button
+                onClick={() => setShowLogoutConfirm(false)}
+                className="px-4 py-2 rounded-lg border border-gray-200 text-gray-600 hover:bg-gray-50 transition"
+              >
+                Cancel
+              </button>
+              <button
+                onClick={confirmLogout}
+                className="px-4 py-2 rounded-lg bg-gradient-to-r from-blue-600 to-purple-600 text-white shadow-md hover:shadow-lg transition"
+              >
+                Yes, log out
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
+    </>
   );
 };
 

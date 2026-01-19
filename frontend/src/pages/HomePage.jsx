@@ -38,7 +38,7 @@ const HomePage = () => {
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="animate-fade-in">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-              Welcome to our {' '}
+              Welcome to our 1{' '}
               <span className="text-blue-400">Hostel Management</span>{' '}
               System
             </h1>

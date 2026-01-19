@@ -486,7 +486,6 @@ const Messages = ({ user: userProp }) => {
       );
       if (managerConversation) {
         setSelectedConversation(managerConversation);
-        fetchMessages(managerConversation);
       } else {
         // Create a new conversation entry for the manager
         const managerConv = {
@@ -502,10 +501,9 @@ const Messages = ({ user: userProp }) => {
         };
         setConversations(prev => [managerConv, ...prev]);
         setSelectedConversation(managerConv);
-        fetchMessages(managerConv);
       }
     }
-  }, [location.state, conversations, selectedConversation, fetchMessages]);
+  }, [location.state, conversations, selectedConversation]);
 
   // Smart scroll - only scroll if user is near bottom or just sent a message
   useEffect(() => {
@@ -541,8 +539,37 @@ const Messages = ({ user: userProp }) => {
     };
   }, [user, selectedConversation, fetchConversations, fetchMessages]);
 
-  const handleConversationSelect = (conversation) => {
+  const handleConversationSelect = async (conversation) => {
     setSelectedConversation(conversation);
+
+    if (!conversation?.otherUser || !user || conversation.unreadCount <= 0) {
+      return;
+    }
+
+    try {
+      const otherUserId = typeof conversation.otherUser._id === 'string'
+        ? conversation.otherUser._id
+        : conversation.otherUser._id?.toString();
+      const currentUserId = typeof user._id === 'string' ? user._id : user._id?.toString();
+
+      if (!otherUserId || !currentUserId) {
+        return;
+      }
+
+      const ids = [currentUserId, otherUserId].sort();
+      const chatRoom = `${ids[0]}_${ids[1]}`;
+
+      await api.put(`/messages/${chatRoom}/read`);
+
+      setConversations(prev => prev.map(conv => {
+        if (conv.otherUser._id === conversation.otherUser._id) {
+          return { ...conv, unreadCount: 0 };
+        }
+        return conv;
+      }));
+    } catch (error) {
+      console.error('Error marking messages as read:', error);
+    }
   };
 
   const handleDeleteClick = (conversation) => {
@@ -1047,8 +1074,7 @@ const Messages = ({ user: userProp }) => {
                     </div>
                   ) : (
                     messages.map((message, index) => {
-                      // Determine if message is from student (LEFT/white) or manager (RIGHT/blue)
-                      // Same alignment as manager portal: Student messages LEFT, Manager messages RIGHT
+                      // Manager messages go LEFT, student messages (current user) go RIGHT
                       let senderId = null;
                       if (message.sender_id) {
                         if (typeof message.sender_id === 'object') {
@@ -1068,42 +1094,9 @@ const Messages = ({ user: userProp }) => {
                       }
                       
                       const currentUserId = typeof user._id === 'string' ? user._id : user._id?.toString();
-                      const otherUserId = selectedConversation?.otherUser?._id 
-                        ? (typeof selectedConversation.otherUser._id === 'string' 
-                            ? selectedConversation.otherUser._id 
-                            : selectedConversation.otherUser._id?.toString())
-                        : null;
-                      
-                      // Determine if message is from student (LEFT/white) or manager (RIGHT/blue)
-                      let isStudent = false;
-                      
-                      // Method 1: Check if sender_id matches student
-                      if (senderId && currentUserId) {
-                        isStudent = senderId.toString() === currentUserId.toString();
-                      }
-                      
-                      // Method 2: If sender check fails, check receiver_id
-                      // If receiver is manager, then sender must be student
-                      if (!isStudent && otherUserId) {
-                        let receiverId = null;
-                        if (message.receiver_id) {
-                          if (typeof message.receiver_id === 'object') {
-                            receiverId = (message.receiver_id._id || message.receiver_id.id || message.receiver_id)?.toString();
-                          } else {
-                            receiverId = message.receiver_id?.toString();
-                          }
-                        }
-                        if (receiverId && receiverId.toString() === otherUserId.toString()) {
-                          isStudent = true; // Receiver is manager, so sender is student
-                        }
-                      }
-                      
-                      // Method 3: If sender is manager, then it's NOT from student
-                      if (isStudent && senderId && otherUserId) {
-                        if (senderId.toString() === otherUserId.toString()) {
-                          isStudent = false; // Explicitly set to false for manager messages
-                        }
-                      }
+                      const isOutgoing = senderId && currentUserId
+                        ? senderId.toString() === currentUserId.toString()
+                        : false;
                       
                       // Get message timestamp
                       const messageDate = message.createdAt || message.created_at || message.timestamp;
@@ -1122,16 +1115,16 @@ const Messages = ({ user: userProp }) => {
                               </div>
                             </div>
                           )}
-                          {/* Student messages on LEFT (white), Manager messages on RIGHT (blue) - same as manager portal */}
-                          <div className={`flex ${isStudent ? 'justify-start' : 'justify-end'}`}>
+                          {/* Manager messages on LEFT, Student (outgoing) messages on RIGHT */}
+                          <div className={`flex ${isOutgoing ? 'justify-end' : 'justify-start'}`}>
                             <div className={`max-w-xs lg:max-w-md px-4 py-3 rounded-2xl ${
-                              isStudent
-                                ? 'bg-white text-gray-900 shadow-md border border-gray-200'
-                                : 'bg-gradient-to-br from-blue-600 to-blue-700 text-white'
+                              isOutgoing
+                                ? 'bg-gradient-to-br from-blue-600 to-blue-700 text-white'
+                                : 'bg-white text-gray-900 shadow-md border border-gray-200'
                             }`}>
                               <p className="text-sm whitespace-pre-wrap break-words">{messageText}</p>
                               <p className={`text-xs mt-2 ${
-                                isStudent ? 'text-gray-500' : 'text-blue-100'
+                                isOutgoing ? 'text-blue-100' : 'text-gray-500'
                               }`}>
                                 {formatMessageTime(messageDate)}
                               </p>
