@@ -320,7 +320,7 @@ const PublishHostel = () => {
 
           {/* Form Container */}
           <div className="bg-white rounded-xl shadow-lg border border-gray-200 p-8">
-            <form onSubmit={handleSubmit}>
+            <form onSubmit={handleSubmit} autoComplete="off">
               {/* Step 1: Manager/Owner Details */}
               {currentStep === 1 && (
                 <div className="space-y-8">
@@ -359,6 +359,7 @@ const PublishHostel = () => {
                           value={managerData.fullName}
                           onChange={handleManagerChange}
                           required
+                          autoComplete="off"
                           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                           placeholder="Enter your full name"
                         />
@@ -374,6 +375,7 @@ const PublishHostel = () => {
                           value={managerData.email}
                           onChange={handleManagerChange}
                           required
+                          autoComplete="off"
                           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                           placeholder="your.email@example.com"
                         />
@@ -389,6 +391,7 @@ const PublishHostel = () => {
                           value={managerData.phone}
                           onChange={handleManagerChange}
                           required
+                          autoComplete="off"
                           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                           placeholder="+233 24 123 4567"
                         />
@@ -419,6 +422,7 @@ const PublishHostel = () => {
                           onChange={handleManagerChange}
                           required
                           minLength={6}
+                          autoComplete="new-password"
                           className="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all"
                           placeholder="Create a strong password"
                         />
@@ -443,6 +447,7 @@ const PublishHostel = () => {
                           value={managerData.confirmPassword}
                           onChange={handleManagerChange}
                           required
+                          autoComplete="new-password"
                           className={`w-full px-4 py-3 border rounded-lg focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all ${
                             managerData.confirmPassword && managerData.password !== managerData.confirmPassword
                               ? 'border-red-300 bg-red-50'

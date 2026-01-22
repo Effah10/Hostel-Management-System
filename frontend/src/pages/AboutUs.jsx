@@ -10,30 +10,25 @@ const AboutUs = () => {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-20 pb-16 flex items-center justify-center overflow-hidden bg-gradient-to-br from-blue-900 via-purple-900 to-blue-900">
-        {/* Background Image with Gradient Overlay */}
+      <section className="relative pt-28 pb-24 flex items-center justify-center overflow-hidden bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900">
+        {/* Background Image with Overlay */}
         <div 
           className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
             backgroundImage: `url('data:image/svg+xml;base64,${btoa(`
               <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                  <pattern id="hostel-pattern" width="100" height="100" patternUnits="userSpaceOnUse">
-                    <rect width="100" height="100" fill="#f8fafc"/>
-                    <circle cx="20" cy="20" r="3" fill="#e2e8f0"/>
-                    <circle cx="80" cy="80" r="3" fill="#e2e8f0"/>
-                    <circle cx="20" cy="80" r="2" fill="#cbd5e1"/>
-                    <circle cx="80" cy="20" r="2" fill="#cbd5e1"/>
-                    <rect x="40" y="40" width="20" height="20" fill="#e2e8f0" rx="2"/>
+                  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#374151" stroke-width="1" opacity="0.1"/>
                   </pattern>
                 </defs>
                 <rect width="100%" height="100%" fill="#1e3a8a"/>
-                <rect width="100%" height="100%" fill="url(#hostel-pattern)" opacity="0.1"/>
+                <rect width="100%" height="100%" fill="url(#grid)"/>
               </svg>
             `)}')`
           }}
         />
-        <div className="absolute inset-0 bg-gradient-to-br from-blue-900/80 via-purple-900/70 to-blue-900/80"></div>
+        <div className="absolute inset-0 bg-black bg-opacity-60"></div>
         
         {/* Hero Content */}
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
@@ -42,7 +37,7 @@ const AboutUs = () => {
               About{' '}
               <span className="text-blue-400">HostelHub</span>
             </h1>
-            <p className="text-xl md:text-2xl text-blue-100 leading-relaxed max-w-3xl mx-auto">
+            <p className="text-xl md:text-2xl text-gray-200 leading-relaxed max-w-3xl mx-auto">
               Making hostel booking and management simpler, smarter, and more connected.
             </p>
           </div>
@@ -51,7 +46,7 @@ const AboutUs = () => {
         {/* Decorative Elements */}
         <div className="absolute top-20 right-20 w-32 h-32 bg-blue-500/20 rounded-full animate-pulse"></div>
         <div className="absolute bottom-20 left-20 w-24 h-24 bg-purple-500/20 rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
-        <div className="absolute top-1/3 right-40 w-16 h-16 bg-green-500/20 rounded-full animate-pulse" style={{animationDelay: '2s'}}></div>
+        <div className="absolute top-1/3 right-40 w-16 h-16 bg-indigo-500/20 rounded-full animate-pulse" style={{animationDelay: '2s'}}></div>
       </section>
 
       {/* Main Content Section */}
@@ -86,8 +81,8 @@ const AboutUs = () => {
                 </div>
                 
                 {/* Floating Elements */}
-                <div className="absolute -top-4 -right-4 w-8 h-8 bg-yellow-400 rounded-full animate-bounce"></div>
-                <div className="absolute -bottom-4 -left-4 w-6 h-6 bg-green-400 rounded-full animate-bounce" style={{animationDelay: '0.5s'}}></div>
+                <div className="absolute -top-4 -right-4 w-8 h-8 bg-blue-400 rounded-full animate-bounce"></div>
+                <div className="absolute -bottom-4 -left-4 w-6 h-6 bg-purple-400 rounded-full animate-bounce" style={{animationDelay: '0.5s'}}></div>
               </div>
             </div>
 
@@ -144,7 +139,7 @@ const AboutUs = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             {/* Transparency Card */}
             <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 p-8 text-center border border-gray-100">
-              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-blue-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
                 </svg>
@@ -157,7 +152,7 @@ const AboutUs = () => {
 
             {/* Convenience Card */}
             <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 p-8 text-center border border-gray-100">
-              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13 10V3L4 14h7v7l9-11h-7z" />
                 </svg>
@@ -185,7 +180,7 @@ const AboutUs = () => {
       </section>
 
       {/* Call to Action Section */}
-      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-white">
+      <section className="py-20 px-4 sm:px-6 lg:px-8 bg-gray-50">
         <div className="max-w-4xl mx-auto text-center">
           <div className="bg-gradient-to-r from-blue-50 to-purple-50 rounded-2xl p-8 md:p-12 border border-blue-100">
             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">

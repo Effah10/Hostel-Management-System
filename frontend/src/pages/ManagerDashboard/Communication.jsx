@@ -52,10 +52,11 @@ const Communication = ({ user, hostel }) => {
       setLoading(true);
       setError(null);
 
-      // Fetch messages and approved bookings to get all students
-      const [messagesResponse, bookingsResponse] = await Promise.allSettled([
+      // Fetch messages, approved bookings, and admins
+      const [messagesResponse, bookingsResponse, usersResponse] = await Promise.allSettled([
         api.get('/messages'),
-        api.get('/bookings?status=approved')
+        api.get('/bookings?status=approved'),
+        api.get('/auth/users')
       ]);
 
       const allMessages = messagesResponse.status === 'fulfilled'
@@ -66,6 +67,13 @@ const Communication = ({ user, hostel }) => {
         ? (bookingsResponse.value.data.data?.docs || bookingsResponse.value.data.data || [])
         : [];
       
+      const allUsers = usersResponse.status === 'fulfilled'
+        ? (usersResponse.value.data.data?.docs || usersResponse.value.data.data || usersResponse.value.data || [])
+        : [];
+      const admins = allUsers.filter((u) => u.role === 'admin');
+      
+      const managerId = normalizeId(user);
+
       // Extract unique conversations (students who messaged this manager)
       const conversationMap = new Map();
       
@@ -80,15 +88,13 @@ const Communication = ({ user, hostel }) => {
           const senderId = typeof message.sender_id === 'object' 
             ? (message.sender_id._id || message.sender_id.id || message.sender_id)?.toString()
             : message.sender_id?.toString();
-          const managerId = normalizeId(user);
-          
           // Determine the other participant (not the current manager)
           const otherUser = senderId === managerId ? message.receiver_id : message.sender_id;
           const studentObj = typeof otherUser === 'object'
             ? otherUser
             : { _id: otherUser, name: 'Student', email: '' };
           
-          if (studentObj && (studentObj.role === 'student' || !studentObj.role)) {
+          if (studentObj && (studentObj.role === 'student' || studentObj.role === 'admin' || !studentObj.role)) {
             const convId = typeof studentObj._id === 'string' 
               ? studentObj._id 
               : (studentObj._id || studentObj.id || studentObj)?.toString();
@@ -193,6 +199,25 @@ const Communication = ({ user, hostel }) => {
             }
           }
           // If existingConv.hasNonDeletedMessages is true, keep the existing conversation
+        }
+      });
+
+      // Add admin contacts if not present
+      admins.forEach((admin) => {
+        const adminId = normalizeId(admin);
+        if (!adminId || adminId === managerId) return;
+        if (deletedConversations.includes(adminId)) return;
+        if (!conversationMap.has(adminId)) {
+          conversationMap.set(adminId, {
+            student: admin,
+            lastMessage: {
+              createdAt: new Date(),
+              content: { text: 'Admin support - Start a conversation' }
+            },
+            unreadCount: 0,
+            messages: [],
+            hasNonDeletedMessages: false
+          });
         }
       });
       

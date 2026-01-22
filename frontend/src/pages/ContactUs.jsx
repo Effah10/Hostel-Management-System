@@ -38,26 +38,25 @@ const ContactUs = () => {
       <Navbar />
 
       {/* Hero Section */}
-      <section className="relative pt-20 pb-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-blue-900 via-purple-900 to-blue-900">
-        {/* Background Pattern */}
+      <section className="relative pt-28 pb-24 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-gray-900 via-blue-900 to-purple-900">
+        {/* Background Image with Overlay */}
         <div 
-          className="absolute inset-0 bg-cover bg-center bg-no-repeat opacity-10"
+          className="absolute inset-0 bg-cover bg-center bg-no-repeat"
           style={{
             backgroundImage: `url('data:image/svg+xml;base64,${btoa(`
               <svg width="100%" height="100%" xmlns="http://www.w3.org/2000/svg">
                 <defs>
-                  <pattern id="contact-pattern" width="60" height="60" patternUnits="userSpaceOnUse">
-                    <circle cx="30" cy="30" r="2" fill="#ffffff" opacity="0.1"/>
-                    <circle cx="10" cy="10" r="1" fill="#ffffff" opacity="0.05"/>
-                    <circle cx="50" cy="50" r="1" fill="#ffffff" opacity="0.05"/>
+                  <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
+                    <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#374151" stroke-width="1" opacity="0.1"/>
                   </pattern>
                 </defs>
                 <rect width="100%" height="100%" fill="#1e3a8a"/>
-                <rect width="100%" height="100%" fill="url(#contact-pattern)"/>
+                <rect width="100%" height="100%" fill="url(#grid)"/>
               </svg>
             `)}')`
           }}
         />
+        <div className="absolute inset-0 bg-black bg-opacity-60"></div>
         
         <div className="relative max-w-4xl mx-auto text-center">
           <div className="animate-fade-in-up">
@@ -65,7 +64,7 @@ const ContactUs = () => {
               Get in{' '}
               <span className="text-blue-400">Touch</span>
             </h1>
-            <p className="text-xl md:text-2xl text-blue-100 leading-relaxed max-w-3xl mx-auto">
+            <p className="text-xl md:text-2xl text-gray-200 leading-relaxed max-w-3xl mx-auto">
               We're here to help you with bookings, support, or inquiries.
             </p>
           </div>
@@ -74,6 +73,7 @@ const ContactUs = () => {
         {/* Decorative Elements */}
         <div className="absolute top-20 right-20 w-32 h-32 bg-blue-500/20 rounded-full animate-pulse"></div>
         <div className="absolute bottom-20 left-20 w-24 h-24 bg-purple-500/20 rounded-full animate-pulse" style={{animationDelay: '1s'}}></div>
+        <div className="absolute top-1/3 right-40 w-16 h-16 bg-indigo-500/20 rounded-full animate-pulse" style={{animationDelay: '2s'}}></div>
       </section>
 
       {/* Main Contact Section */}
@@ -225,7 +225,7 @@ const ContactUs = () => {
 
             {/* Email Card */}
             <div className="bg-white rounded-2xl shadow-lg hover:shadow-xl transition-all duration-300 transform hover:-translate-y-1 p-8 text-center border border-gray-100">
-              <div className="w-16 h-16 bg-gradient-to-br from-green-500 to-green-600 rounded-full flex items-center justify-center mx-auto mb-6">
+              <div className="w-16 h-16 bg-gradient-to-br from-blue-500 to-indigo-600 rounded-full flex items-center justify-center mx-auto mb-6">
                 <svg className="w-8 h-8 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 8l7.89 4.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z" />
                 </svg>

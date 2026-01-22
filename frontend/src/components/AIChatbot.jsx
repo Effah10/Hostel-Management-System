@@ -8,7 +8,7 @@ const AIChatbot = () => {
     {
       id: 1,
       type: 'bot',
-      text: "Hello! I'm your AI assistant for HostelHub. I can help you with questions about Ghana universities, student hostels, booking processes, payments, policies, and accommodation details. What would you like to know?",
+      text: "Hello! I'm your HostelHub assistant. I can help with university availability, hostel booking steps, listing a hostel, and general hostel management questions. What would you like to know?",
       timestamp: new Date()
     }
   ]);
@@ -23,96 +23,84 @@ const AIChatbot = () => {
       location: 'Tarkwa, Western Region',
       established: '1952',
       programs: 'Mining Engineering, Petroleum Engineering, Geological Engineering, Computer Science',
-      hostels: 'Multiple hostels available with modern facilities',
-      status: 'Active - Currently accepting bookings'
+      hostels: 'Multiple hostels available with modern facilities'
     },
     'knust': {
       name: 'Kwame Nkrumah University of Science and Technology (KNUST)',
       location: 'Kumasi, Ashanti Region',
       established: '1952',
       programs: 'Engineering, Medicine, Agriculture, Architecture, Business',
-      hostels: 'Extensive hostel facilities available',
-      status: 'Coming Soon - Hostel booking platform launching soon'
+      hostels: 'Extensive hostel facilities available'
     },
     'uog': {
       name: 'University of Ghana (UoG)',
       location: 'Legon, Greater Accra Region',
       established: '1948',
       programs: 'Arts, Sciences, Business, Law, Medicine, Engineering',
-      hostels: 'Multiple hostels with various amenities',
-      status: 'Active - Currently accepting bookings'
+      hostels: 'Multiple hostels with various amenities'
     },
     'ttu': {
       name: 'Takoradi Technical University (TTU)',
       location: 'Takoradi, Western Region',
       established: '1963',
       programs: 'Engineering, Business, Applied Sciences',
-      hostels: 'Hostel facilities available for students',
-      status: 'Coming Soon - Platform integration in progress'
+      hostels: 'Hostel facilities available for students'
     },
     'upsa': {
       name: 'University of Professional Studies (UPSA)',
       location: 'Accra, Greater Accra Region',
       established: '1965',
       programs: 'Business, Finance, Marketing, Management',
-      hostels: 'Modern hostel accommodations available',
-      status: 'Active - Currently accepting bookings'
+      hostels: 'Modern hostel accommodations available'
     },
     'uds': {
       name: 'University for Development Studies (UDS)',
       location: 'Tamale, Northern Region',
       established: '1992',
       programs: 'Medicine, Agriculture, Development Studies, Business',
-      hostels: 'Hostel facilities in multiple campuses',
-      status: 'Coming Soon - Integration planned for next quarter'
+      hostels: 'Hostel facilities in multiple campuses'
     },
     'aamusted': {
       name: 'Akenten Appiah-Menka University (AAMUSTED)',
       location: 'Kumasi, Ashanti Region',
       established: '2020',
       programs: 'Education, Technology, Applied Sciences',
-      hostels: 'Modern hostel facilities available',
-      status: 'Active - Currently accepting bookings'
+      hostels: 'Modern hostel facilities available'
     },
     'winneba': {
       name: 'University of Education, Winneba (UEW)',
       location: 'Winneba, Central Region',
       established: '1992',
       programs: 'Education, Arts, Sciences, Business',
-      hostels: 'Hostel accommodations available',
-      status: 'Coming Soon - Platform development in progress'
+      hostels: 'Hostel accommodations available'
     },
     'ucc': {
       name: 'University of Cape Coast (UCC)',
       location: 'Cape Coast, Central Region',
       established: '1962',
       programs: 'Education, Arts, Sciences, Business, Medicine',
-      hostels: 'Multiple hostel facilities available',
-      status: 'Coming Soon - Integration scheduled for next month'
+      hostels: 'Multiple hostel facilities available'
     },
     'gimpa': {
       name: 'Ghana Institute of Management and Public Administration (GIMPA)',
       location: 'Accra, Greater Accra Region',
       established: '1961',
       programs: 'Business, Public Administration, Law',
-      hostels: 'Limited hostel facilities available',
-      status: 'Active - Currently accepting bookings'
+      hostels: 'Limited hostel facilities available'
     },
     'ktu': {
       name: 'Koforidua Technical University (KTU)',
       location: 'Koforidua, Eastern Region',
       established: '1997',
       programs: 'Engineering, Business, Applied Sciences',
-      hostels: 'Hostel facilities available',
-      status: 'Coming Soon - Platform integration planned'
+      hostels: 'Hostel facilities available'
     },
     'htu': {
       name: 'Ho Technical University (HTU)',
       location: 'Ho, Volta Region',
       established: '1968',
       programs: 'Engineering, Business, Applied Sciences',
-      hostels: 'Hostel accommodations available',
-      status: 'Coming Soon - Development in progress'
+      hostels: 'Hostel accommodations available'
     }
   };
 
@@ -132,6 +120,12 @@ const AIChatbot = () => {
   }, []);
 
   const normalize = (s) => (s || '').toLowerCase().trim();
+  const includesAny = (text, keywords) => keywords.some((k) => text.includes(k));
+  const isGreeting = (text) => {
+    const trimmed = text.trim();
+    if (trimmed.length > 20) return false;
+    return includesAny(trimmed, ['hello', 'hi', 'hey', 'good morning', 'good afternoon', 'good evening']);
+  };
 
   const extractUniversityFromMessage = (message) => {
     const lower = normalize(message);
@@ -164,7 +158,7 @@ const AIChatbot = () => {
     const qualifier = wantsActive ? 'active ' : wantsComing ? 'coming soon ' : '';
     const names = list.slice(0, 6).map(u => u.name).join(', ');
     const more = total > 6 ? `, and ${total - 6} more` : '';
-    return `We currently list ${total} ${qualifier}universit${total === 1 ? 'y' : 'ies'} on our site${total ? ` (e.g., ${names}${more})` : ''}.`;
+    return `We currently list ${total} ${qualifier}universit${total === 1 ? 'y' : 'ies'} on the platform${total ? ` (e.g., ${names}${more})` : ''}.`;
   };
 
   const fetchHostelCountForUniversity = async (uni) => {
@@ -186,8 +180,20 @@ const AIChatbot = () => {
   };
 
   const getBotResponse = async (userMessage) => {
-    const message = userMessage.toLowerCase();
-    
+    const message = normalize(userMessage);
+
+    if (!message) {
+      return 'Ask me about universities, hostel listings, booking steps, or managing a hostel.';
+    }
+
+    if (isGreeting(message)) {
+      return 'Hi! I can help you find hostels, understand booking steps, or guide managers on listing and managing properties. What do you need?';
+    }
+
+    if (includesAny(message, ['thanks', 'thank you', 'appreciate'])) {
+      return "You're welcome. Ask me anything else about HostelHub or hostel management.";
+    }
+
     // Q1: How many universities are there (optionally active/coming soon)?
     if (
       (message.includes('how many') && message.includes('universit')) ||
@@ -204,136 +210,96 @@ const AIChatbot = () => {
         if (count !== null) {
           return `We have ${count} hostel${count === 1 ? '' : 's'} listed for ${uni.fullName}.`;
         }
-        return `I couldn't fetch the hostel count right now. Please try again in a moment.`;
+        return 'I could not fetch the hostel count right now. Please try again in a moment.';
       }
-      return `Which university are you asking about? For example: "How many hostels are in KNUST?"`;
+      return 'Which university are you asking about? For example: "How many hostels are in KNUST?"';
     }
 
-    // Check for university-specific questions
-    for (const [key, info] of Object.entries(universityKnowledge)) {
-      if (message.includes(key) || message.includes(info.name.toLowerCase())) {
-        return `Here's information about ${info.name}:
+    if (includesAny(message, ['list universities', 'universities list', 'available universities'])) {
+      const names = universities.map(u => u.name).join(', ');
+      return `Here are the universities currently listed on HostelHub: ${names}. You can also ask about a specific university by name.`;
+    }
 
-📍 **Location:** ${info.location}
-📅 **Established:** ${info.established}
-🎓 **Popular Programs:** ${info.programs}
-🏠 **Hostels:** ${info.hostels}
-✅ **Status:** ${info.status}
+    if (includesAny(message, ['active universities', 'universities available'])) {
+      const active = universities.filter(u => u.status.toLowerCase() === 'active').map(u => u.name);
+      return `Active universities on the platform: ${active.join(', ')}.`;
+    }
 
-Would you like to know more about any specific aspect or another university?`;
+    if (includesAny(message, ['coming soon', 'not active', 'launching'])) {
+      const coming = universities.filter(u => u.status.toLowerCase().includes('coming'));
+      if (!coming.length) {
+        return 'There are no universities marked as coming soon right now.';
       }
+      return `Coming soon: ${coming.map(u => u.name).join(', ')}.`;
     }
 
-    // General questions responses
-    if (message.includes('hostel') || message.includes('accommodation')) {
-      return `Great question about accommodation! Here's what I can help you with:
-
-🏠 **Hostel Booking:** You can book hostels at active universities like UMaT, UoG, UPSA, AAMUSTED, and GIMPA.
-
-📋 **How to Book:**
-1. Register or login to your account
-2. Browse available hostels by university
-3. Select your preferred room type
-4. Complete the booking process
-
-💰 **Payment:** Secure online payment options available
-📞 **Support:** 24/7 customer support for any issues
-
-Which university are you interested in? I can provide specific information about their hostel facilities.`;
+    const uni = extractUniversityFromMessage(message);
+    if (uni) {
+      const info = universityKnowledge[uni.code?.toLowerCase()] || universityKnowledge[uni.name?.toLowerCase()];
+      const status = uni.status || 'Active';
+      const lines = [
+        `University: ${uni.fullName}`,
+        `Status on HostelHub: ${status}`
+      ];
+      if (info?.location) lines.push(`Location: ${info.location}`);
+      if (info?.established) lines.push(`Established: ${info.established}`);
+      if (info?.programs) lines.push(`Popular programs: ${info.programs}`);
+      if (info?.hostels) lines.push(`Hostels: ${info.hostels}`);
+      lines.push('For academic details beyond this summary, it is best to check the university official website.');
+      return lines.join('\n');
     }
 
-    if (message.includes('register') || message.includes('sign up')) {
-      return `To register for hostel bookings:
-
-1. **Click the "Sign Up" button** on the homepage
-2. **Fill in your details** including:
-   - Full name
-   - Email address
-   - Phone number
-   - University/institution
-   - Student ID (if applicable)
-3. **Login and start browsing** hostels!
-
-📱 **Quick Registration:** Takes less than 2 minutes
-🔒 **Secure:** Your data is protected with encryption
-✅ **Free:** No registration fees
-
-Need help with the registration process?`;
+    if (includesAny(message, ['hostel management', 'management system', 'hms'])) {
+      return `A hostel management system typically helps with:\n- Room and bed inventory\n- Booking and occupancy tracking\n- Payment records and receipts\n- Tenant profiles and communication\n- Maintenance and issue tracking\n- Reporting and analytics\n\nIn HostelHub, managers can list hostels, manage availability, and handle bookings. If you are a property manager, ask me about listing steps or pricing strategy.`;
     }
 
-    if (message.includes('login') || message.includes('sign in')) {
-      return `To login to your account:
-
-1. **Click the "Login" button** on the homepage
-2. **Enter your credentials:**
-   - Email address
-   - Password
-3. **Access your dashboard** to:
-   - View bookings
-   - Manage reservations
-   - Update profile
-   - Contact support
-
-🔑 **Forgot Password?** Click "Forgot Password" on the login page
-📧 **Email Issues?** Check your spam folder or contact support
-🆘 **Need Help?** I'm here to assist you!
-
-Is there anything specific about logging in you'd like to know?`;
+    if (includesAny(message, ['publish', 'list my hostel', 'owner', 'landlord', 'manager', 'admin'])) {
+      return `To list a hostel on HostelHub:\n1. Sign up or log in as a manager.\n2. Go to "Publish Your Property".\n3. Add hostel details (name, location, room types, amenities, price).\n4. Upload clear photos and set availability.\n5. Submit for review and publish.\n\nIf you want, tell me your university and I can suggest what details students usually look for.`;
     }
 
-    if (message.includes('cost') || message.includes('price') || message.includes('fee')) {
-      return `Hostel pricing varies by university and room type:
-
-💰 **Price Range:**
-- **Shared Rooms:** GHS 200-400 per semester
-- **Single Rooms:** GHS 400-800 per semester
-- **Premium Rooms:** GHS 600-1200 per semester
-
-📊 **Factors Affecting Price:**
-- University location
-- Room amenities
-- Shared vs private facilities
-- Meal plans included
-
-💡 **Tips to Save:**
-- Book early for better rates
-- Consider shared accommodations
-- Check for student discounts
-
-Which university are you considering? I can provide more specific pricing information.`;
+    if (includesAny(message, ['register', 'sign up', 'create account'])) {
+      return `To register:\n1. Click "Sign Up" on the homepage.\n2. Fill in your details (name, email, phone, university).\n3. Verify your email if prompted and log in.\n\nIf you run into issues, tell me what step you are on.`;
     }
 
-    if (message.includes('hello') || message.includes('hi') || message.includes('hey')) {
-      return `Hello! 👋 Welcome to Perfect Accommodation! 
-
-I'm here to help you with:
-🏠 Hostel and accommodation information
-🎓 University details and programs
-📋 Booking processes and requirements
-💰 Pricing and payment information
-📞 Support and contact details
-
-What would you like to know? You can ask about specific universities, hostel facilities, or the booking process!`;
+    if (includesAny(message, ['login', 'sign in'])) {
+      return `To log in:\n1. Click "Login" on the homepage.\n2. Enter your email and password.\n3. Access your dashboard to view bookings or manage listings.\n\nIf you forgot your password, use the "Forgot Password" link on the login screen.`;
     }
 
-    // For all unmatched questions: run a web search and return summary/URL
-    const search = await fetch(`https://api.duckduckgo.com/?q=${encodeURIComponent(userMessage)}&format=json&no_html=1&skip_disambig=1`);
-    const result = await search.json();
-    let response = result.AbstractText || result.RelatedTopics?.[0]?.Text || null;
-    if (!response) {
-      // fallback if API provides no concise answer
-      response = `I searched the web for you. Here are some results: https://duckduckgo.com/?q=${encodeURIComponent(userMessage)}`;
+    if (includesAny(message, ['book', 'booking', 'reserve', 'reservation', 'room'])) {
+      return `Booking steps on HostelHub:\n1. Sign up or log in.\n2. Choose your university and browse hostels.\n3. Compare room types and amenities.\n4. Submit a booking request and complete payment if required.\n5. Track your booking status in your dashboard.\n\nShare your university and I can point you to available hostels.`;
     }
-    return `${response}\n\n(Answered with latest web info)`;
+
+    if (includesAny(message, ['payment', 'pay', 'fees', 'price', 'cost'])) {
+      return 'Pricing and payments depend on the hostel, room type, and availability. On HostelHub you can see pricing per listing before you book. If you share your university or hostel name, I can help you find current listings.';
+    }
+
+    if (includesAny(message, ['cancel', 'refund', 'refunds', 'cancellation'])) {
+      return 'Cancellation and refund policies vary by hostel. Check the specific listing for its policy. If you tell me the hostel or university, I can guide you to the right place to review the policy.';
+    }
+
+    if (includesAny(message, ['check-in', 'check out', 'move in', 'move out'])) {
+      return 'Check-in and check-out times are set by each hostel. You can find these details on the hostel listing or confirm with the manager after booking.';
+    }
+
+    if (includesAny(message, ['amenities', 'facilities', 'utilities', 'wifi', 'laundry'])) {
+      return 'Amenities vary by hostel, but common options include WiFi, laundry, study areas, security, and utilities. The listing page shows exactly what is included. If you have a specific hostel in mind, share the name and I will help you verify.';
+    }
+
+    if (includesAny(message, ['support', 'help', 'contact'])) {
+      return 'For support, you can use the Contact page or email support@hostelhub.com. If you tell me the issue, I can point you to the right steps first.';
+    }
+
+    return `I did not catch a specific topic. Tell me what you need help with, for example:\n- "I want a hostel near UCC"\n- "How do I list my hostel as a manager?"\n- "What amenities are common in KNUST hostels?"`;
   };
 
   const handleSendMessage = async () => {
     if (!inputValue.trim()) return;
+    const userText = inputValue;
 
     const userMessage = {
       id: messages.length + 1,
       type: 'user',
-      text: inputValue,
+      text: userText,
       timestamp: new Date()
     };
 
@@ -343,7 +309,7 @@ What would you like to know? You can ask about specific universities, hostel fac
 
     // Simulate typing delay and support async response
     setTimeout(async () => {
-      const responseText = await getBotResponse(inputValue);
+      const responseText = await getBotResponse(userText);
       const botResponse = {
         id: messages.length + 2,
         type: 'bot',

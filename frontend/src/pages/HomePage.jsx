@@ -38,14 +38,14 @@ const HomePage = () => {
         <div className="relative z-10 max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center">
           <div className="animate-fade-in">
             <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold text-white mb-6 leading-tight">
-              Welcome to our 1{' '}
+              Welcome to our {' '}
               <span className="text-blue-400">Hostel Management</span>{' '}
               System
             </h1>
             
             <p className="text-lg md:text-xl text-gray-200 mb-8 leading-relaxed max-w-3xl mx-auto">
               Easily discover, book, and manage hostel spaces built just for students and property owners. 
-              Experience simplicity, speed, and comfort — all in one platform.
+              Experience simplicity, speed, and comfort, all in one platform.
             </p>
             
             <div className="flex flex-col sm:flex-row gap-4 justify-center">

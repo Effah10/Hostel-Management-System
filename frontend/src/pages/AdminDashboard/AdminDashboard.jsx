@@ -13,6 +13,10 @@ const BookingsManagement = lazy(() => import('./BookingsManagement'));
 const MessagesTracking = lazy(() => import('./MessagesTracking'));
 const SystemAnalytics = lazy(() => import('./SystemAnalytics'));
 const ActivityLogs = lazy(() => import('./ActivityLogs'));
+const ManagerApprovals = lazy(() => import('./ManagerApprovals'));
+const ReviewsManagement = lazy(() => import('./ReviewsManagement'));
+const AdminChat = lazy(() => import('./AdminChat'));
+const AdminSettings = lazy(() => import('./AdminSettings'));
 
 const AdminDashboard = () => {
   const navigate = useNavigate();
@@ -59,6 +63,8 @@ const AdminDashboard = () => {
     switch (activeTab) {
       case 'dashboard':
         return <AdminStats user={user} onNavigateTab={setActiveTab} />;
+      case 'approvals':
+        return <ManagerApprovals />;
       case 'hostels':
         return <HostelManagement user={user} />;
       case 'rooms':
@@ -69,15 +75,37 @@ const AdminDashboard = () => {
         return <IssueTracker user={user} />;
       case 'bookings':
         return <BookingsManagement user={user} />;
+      case 'reviews':
+        return <ReviewsManagement />;
       case 'messages':
         return <MessagesTracking user={user} />;
+      case 'chat':
+        return <AdminChat />;
       case 'analytics':
         return <SystemAnalytics user={user} />;
       case 'logs':
         return <ActivityLogs user={user} />;
+      case 'settings':
+        return <AdminSettings />;
       default:
         return <AdminStats user={user} />;
     }
+  };
+
+  const titleMap = {
+    dashboard: 'Admin Dashboard',
+    approvals: 'Manager Approvals',
+    hostels: 'Hostel Management',
+    rooms: 'Room Management',
+    users: 'User Management',
+    bookings: 'Bookings',
+    reviews: 'Reviews & Feedback',
+    messages: 'Message Logs',
+    chat: 'Admin Chat',
+    issues: 'Issue Tracker',
+    analytics: 'System Analytics',
+    logs: 'Activity Logs',
+    settings: 'Platform Settings'
   };
 
   return (
@@ -90,7 +118,7 @@ const AdminDashboard = () => {
       loading={loading}
       error={error}
       onRetry={() => window.location.reload()}
-      title={activeTab === 'dashboard' ? 'Admin Dashboard' : activeTab.replace('_', ' ')}
+      title={titleMap[activeTab] || 'Admin Dashboard'}
     >
       <div className="animate-fadeIn">
         <Suspense fallback={<div style={{ display: 'flex', justifyContent: 'center', padding: '1.5rem' }}><LoadingSpinner /></div>}>
