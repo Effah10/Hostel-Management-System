@@ -29,13 +29,11 @@ const Overview = ({ user, hostel, selectedHostelId, onHostelSelect, onNavigateTo
       const [
         roomsResponse,
         bookingsResponse,
-        issuesResponse,
-        usersResponse
+        issuesResponse
       ] = await Promise.allSettled([
         api.get(`/rooms/hostels/${hostel._id}/rooms`),
         api.get('/bookings'),
-        api.get('/issues'),
-        api.get('/auth/users')
+        api.get('/issues')
       ]);
 
       // Process rooms data
@@ -53,15 +51,8 @@ const Overview = ({ user, hostel, selectedHostelId, onHostelSelect, onNavigateTo
         ? issuesResponse.value.data.data?.docs || issuesResponse.value.data.data || issuesResponse.value.data || []
         : [];
 
-      // Process users data
-      const users = usersResponse.status === 'fulfilled' 
-        ? usersResponse.value.data.data?.docs || usersResponse.value.data.data || usersResponse.value.data || []
-        : [];
-      
-      // Count students in this hostel
-      const studentsInHostel = users.filter(user => 
-        user.role === 'student' && user.hostel_id === hostel._id
-      ).length;
+      // Calculate occupants from room data (avoid admin-only users endpoint)
+      const totalOccupants = rooms.reduce((sum, room) => sum + (room.occupants?.length || 0), 0);
 
       // Calculate stats
       const occupiedRooms = rooms.filter(room => room.occupants && room.occupants.length > 0).length;
@@ -79,7 +70,7 @@ const Overview = ({ user, hostel, selectedHostelId, onHostelSelect, onNavigateTo
         totalRooms: rooms.length,
         occupiedRooms,
         availableSlots,
-        totalOccupants: studentsInHostel,
+        totalOccupants,
         activeIssues,
         pendingBookings
       });

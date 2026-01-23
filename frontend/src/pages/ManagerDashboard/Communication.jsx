@@ -52,11 +52,10 @@ const Communication = ({ user, hostel }) => {
       setLoading(true);
       setError(null);
 
-      // Fetch messages, approved bookings, and admins
-      const [messagesResponse, bookingsResponse, usersResponse] = await Promise.allSettled([
+      // Fetch messages and approved bookings
+      const [messagesResponse, bookingsResponse] = await Promise.allSettled([
         api.get('/messages'),
-        api.get('/bookings?status=approved'),
-        api.get('/auth/users')
+        api.get('/bookings?status=approved')
       ]);
 
       const allMessages = messagesResponse.status === 'fulfilled'
@@ -66,11 +65,6 @@ const Communication = ({ user, hostel }) => {
       const bookings = bookingsResponse.status === 'fulfilled'
         ? (bookingsResponse.value.data.data?.docs || bookingsResponse.value.data.data || [])
         : [];
-      
-      const allUsers = usersResponse.status === 'fulfilled'
-        ? (usersResponse.value.data.data?.docs || usersResponse.value.data.data || usersResponse.value.data || [])
-        : [];
-      const admins = allUsers.filter((u) => u.role === 'admin');
       
       const managerId = normalizeId(user);
 
@@ -202,25 +196,6 @@ const Communication = ({ user, hostel }) => {
         }
       });
 
-      // Add admin contacts if not present
-      admins.forEach((admin) => {
-        const adminId = normalizeId(admin);
-        if (!adminId || adminId === managerId) return;
-        if (deletedConversations.includes(adminId)) return;
-        if (!conversationMap.has(adminId)) {
-          conversationMap.set(adminId, {
-            student: admin,
-            lastMessage: {
-              createdAt: new Date(),
-              content: { text: 'Admin support - Start a conversation' }
-            },
-            unreadCount: 0,
-            messages: [],
-            hasNonDeletedMessages: false
-          });
-        }
-      });
-      
       // Convert map to array, filter out conversations that have messages but all are deleted
       const conversationsList = Array.from(conversationMap.values())
         .filter(conv => {

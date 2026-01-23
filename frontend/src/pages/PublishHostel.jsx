@@ -491,7 +491,7 @@ const PublishHostel = () => {
                         className="mt-1 h-5 w-5 text-blue-600 focus:ring-blue-500 border-gray-300 rounded"
                       />
                       <label htmlFor="terms" className="ml-3 block text-sm text-gray-700">
-                        I agree to the <a href="/terms-and-conditions" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-semibold">Terms and Conditions</a> and <a href="/privacy-policy" target="_blank" rel="noopener noreferrer" className="text-blue-600 hover:underline font-semibold">Privacy Policy</a>
+                        I agree to the <a href="/terms-and-conditions" className="text-blue-600 hover:underline font-semibold">Terms and Conditions</a> and <a href="/privacy-policy" className="text-blue-600 hover:underline font-semibold">Privacy Policy</a>
                       </label>
                     </div>
                   </div>

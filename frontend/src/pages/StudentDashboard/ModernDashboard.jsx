@@ -37,12 +37,10 @@ const ModernDashboard = () => {
       // Fetch all data in parallel
       const [
         roomsResponse,
-        issuesResponse,
-        usersResponse
+        issuesResponse
       ] = await Promise.allSettled([
         api.get('/rooms'),
-        api.get('/issues'),
-        api.get('/auth/users')
+        api.get('/issues')
       ]);
 
       // Process data
@@ -54,15 +52,11 @@ const ModernDashboard = () => {
         ? issuesResponse.value.data.data?.docs || issuesResponse.value.data.data || issuesResponse.value.data || []
         : [];
 
-      const users = usersResponse.status === 'fulfilled' 
-        ? usersResponse.value.data.data?.docs || usersResponse.value.data.data || usersResponse.value.data || []
-        : [];
-
       // Calculate metrics
       const vacantRooms = rooms.filter(room => room.is_available && (!room.occupants || room.occupants.length < room.capacity)).length;
       const totalRooms = rooms.length;
       const studentIssues = issues.filter(issue => issue.student_id === user._id);
-      const totalTenants = users.filter(user => user.role === 'student').length;
+      const totalTenants = rooms.reduce((sum, room) => sum + (room.occupants?.length || 0), 0);
       const maxTenants = rooms.reduce((sum, room) => sum + room.capacity, 0);
 
       // Mock data for charts (replace with real data when available)
